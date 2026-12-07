@@ -28,7 +28,11 @@ export const countdown = (secs: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export const seconds = (ms: number | null | undefined, d = 1) => (ms == null || !Number.isFinite(ms) ? '–' : `${(ms / 1000).toFixed(d)} s`);
+export const seconds = (ms: number | null | undefined, d = 1) => {
+  if (ms == null || !Number.isFinite(ms)) return '–';
+  const s = (ms / 1000).toFixed(d);
+  return `${Number(s) === 0 ? (0).toFixed(d) : s} s`; // no "-0.0 s"
+};
 
 export const clock = (ms: number) =>
   new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true, timeZone: 'America/Los_Angeles' });

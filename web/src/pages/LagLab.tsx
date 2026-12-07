@@ -103,7 +103,7 @@ export function LagLab({ snap }: { snap: Snapshot | null }) {
         <div className="card">
           <div className="card-head">
             <h2>Catch-up time</h2>
-            <span className="muted small">seconds from the fair move to the market's half-way point</span>
+            <span className="muted small">seconds from the fair move to the market's half-way point · bins widen after 10 s</span>
           </div>
           {s && s.caught > 0 ? (
             <BarChart bars={bars} color="var(--fair)" ariaLabel="Histogram of market catch-up times in seconds" />
