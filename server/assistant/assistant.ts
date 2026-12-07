@@ -3,7 +3,7 @@
 // generated from the same numbers.
 import { ASSETS } from '../../shared/assets';
 import { feePerContract } from '../../shared/fees';
-import type { AssistantReply, LagSummary, MarketView } from '../../shared/types';
+import type { AssistantReply, LagSummary, MarketView, Scorecard } from '../../shared/types';
 import type { Config } from '../config';
 import { log } from '../log';
 
@@ -14,10 +14,12 @@ export interface AssistantContext {
   lag: LagSummary | null;
   paperFills: number;
   activeRules: number;
+  /** Fair value vs market price on resolved markets (last 24 h). */
+  score?: Scorecard | null;
 }
 
 const SYSTEM_PROMPT = `You are the analyst inside Fairtick, a tool that prices Jupiter Prediction's 5- and 15-minute crypto "Up or Down" markets on Solana.
-How Fairtick works: a market resolves Up if Chainlink's 60-second TWAP at the end of the window is greater than or equal to the 60-second TWAP at the start. Fairtick estimates the opening 60-second average from its own exchange feed, projects the closing 60-second average from the current price, the time left and short-horizon volatility (fat-tailed Student-t with 4 degrees of freedom by default, plus a small buffer for the gap between our feed and Chainlink), and turns that into a fair probability of Up. Edge = fair probability - ask price - estimated fee (fee = 0.07 x price x (1 - price) per contract, which matches Jupiter's published fee table). Lag statistics time how long the market quote takes to cover half of a sharp move in the fair probability; quotes are polled every few seconds, so lags are only resolved to about one poll interval.
+How Fairtick works: a market resolves Up if Chainlink's 60-second TWAP at the end of the window is greater than or equal to the 60-second TWAP at the start. Fairtick estimates the opening 60-second average from its own exchange feed, projects the closing 60-second average from the current price, the time left and short-horizon volatility (fat-tailed Student-t with 4 degrees of freedom by default, plus a small buffer for the gap between our feed and Chainlink), and turns that into a fair probability of Up. Edge = fair probability - ask price - estimated fee (fee = 0.07 x price x (1 - price) per contract, which matches Jupiter's published fee table). Lag statistics time how long the market quote takes to cover half of a sharp move in the fair probability; quotes are polled every few seconds, so lags are only resolved to about one poll interval. The scorecard compares the fair value and the market mid on resolved markets with the Brier score (mean squared error, lower is better, 0.25 = always saying 50%); in the final minute the market can see the oracle's running average better than Fairtick.
 Rules: answer only from the JSON context. Use plain language and concrete numbers (cents, percentage points, seconds). Keep it under 170 words. State the main uncertainties briefly. Do not tell the user to buy or sell and do not give personalized financial advice. If the context lacks what is asked, say so.`;
 
 /** Set after a permanent OpenAI error (bad key, unknown model, no quota); later questions skip OpenAI. */
@@ -164,6 +166,13 @@ export function compactContext(ctx: AssistantContext) {
       edgeBuyUp: r(x.edgeUp, 3),
       edgeBuyDown: r(x.edgeDown, 3),
     })),
+    scorecard: ctx.score && {
+      resolvedMarkets: ctx.score.resolved,
+      resultsReproducedFromOurFeed: `${ctx.score.settlement.agree}/${ctx.score.settlement.checked}`,
+      brierBeforeFinalMinute: { fair: r(ctx.score.beforeFinalMinute.brierFair), market: r(ctx.score.beforeFinalMinute.brierMarket), n: ctx.score.beforeFinalMinute.n },
+      brierFinalMinute: { fair: r(ctx.score.finalMinute.brierFair), market: r(ctx.score.finalMinute.brierMarket), n: ctx.score.finalMinute.n },
+      disagreementsOf5ptsWhereOutcomeWasCloserToFair: `${ctx.score.disagreements.fairCloser}/${ctx.score.disagreements.n}`,
+    },
     paperFills: ctx.paperFills,
     activeRules: ctx.activeRules,
   };
@@ -180,9 +189,25 @@ export function builtinAnswer(question: string, ctx: AssistantContext): string {
   const q = question.toLowerCase();
   if (/how does|how do you|compute|calculat|method|model work/.test(q) && !/lag/.test(q)) return explainMethod();
   if (/biggest|best|largest|which|highest|most/.test(q) && /edge|gap|market|mispric/.test(q)) return explainBest(ctx.live);
+  if (/accura|calibrat|scorecard|brier|trust|reliab|track record|how good/.test(q)) return explainScore(ctx.score ?? null);
   const wantsLag = /lag|delay|slow|catch|stale|latenc|behind/.test(q);
   if (wantsLag || !ctx.market) return explainLag(ctx.lag);
   return explainMarket(ctx.market);
+}
+
+function explainScore(s: Scorecard | null): string {
+  if (!s || !s.resolved) return 'No markets have resolved while Fairtick was recording yet, so there is no scorecard. Leave it running for an hour.';
+  const b = s.beforeFinalMinute;
+  const f = s.finalMinute;
+  const fmt = (x: number | null) => (x == null ? 'n/a' : x.toFixed(3));
+  const parts = [
+    `Over ${s.resolved} resolved markets, Fairtick's own feed reproduced ${s.settlement.agree} of ${s.settlement.checked} official results.`,
+    `Before the final minute the Brier score (lower is better, 0.25 = always 50%) was ${fmt(b.brierFair)} for the fair value and ${fmt(b.brierMarket)} for the market mid, over ${b.n} checkpoints.`,
+    `In the final minute it was ${fmt(f.brierFair)} vs ${fmt(f.brierMarket)}: there the market can see the oracle's running average better than Fairtick, so rules skip it by default.`,
+    `When the two disagreed by 5+ points, the outcome was closer to the fair value ${s.disagreements.fairCloser} of ${s.disagreements.n} times.`,
+    'Treat a gap as a reason to look, not as proof of an edge.',
+  ];
+  return parts.join(' ');
 }
 
 function explainMethod(): string {
@@ -196,17 +221,19 @@ function explainMethod(): string {
 
 function explainBest(live: MarketView[]): string {
   const rows: { label: string; edge: number; side: string; fair: number; ask: number }[] = [];
+  const now = Date.now() / 1000;
   for (const m of live) {
-    if (!m.fair) continue;
+    // Skip the final minute: there the market can see the oracle's running average better than Fairtick.
+    if (!m.fair || m.closeSec - now < 60) continue;
     if (m.edgeUp != null && m.up.ask != null) rows.push({ label: `${ASSETS[m.asset].symbol} ${m.horizon}`, edge: m.edgeUp, side: 'Up', fair: m.fair.pUp, ask: m.up.ask });
     if (m.edgeDown != null && m.down.ask != null)
       rows.push({ label: `${ASSETS[m.asset].symbol} ${m.horizon}`, edge: m.edgeDown, side: 'Down', fair: 1 - m.fair.pUp, ask: m.down.ask });
   }
-  if (!rows.length) return 'No live market has a fair value yet.';
+  if (!rows.length) return 'No live market with more than a minute left has a fair value yet.';
   rows.sort((a, b) => b.edge - a.edge);
   const top = rows.slice(0, 3).map((x) => `${x.label} ${x.side}: fair ${pct(x.fair)} vs ask ${usd(x.ask)} → ${pts(x.edge)}`);
   const lead = rows[0].edge > 0 ? 'Largest edges after fees right now:' : 'No market shows a positive edge after fees right now. Closest:';
-  return `${lead} ${top.join('; ')}. Edges this size often close within seconds as quotes update, and the fair value carries model risk (volatility estimate, feed vs Chainlink).`;
+  return `${lead} ${top.join('; ')}. (Markets in their final minute are left out.) Edges this size often close within seconds as quotes update, and the fair value carries model risk (volatility estimate, feed vs Chainlink); the scorecard in Lag Lab shows how it has fared against the market.`;
 }
 
 function explainMarket(m: MarketView): string {

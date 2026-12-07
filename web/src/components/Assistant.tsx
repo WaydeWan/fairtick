@@ -49,7 +49,12 @@ export function Assistant({ market, snap, onClose }: { market: MarketView | null
 
   const suggestions = selected
     ? ['Why is the fair value where it is?', 'Is the market lagging the price right now?', 'What would move this probability the most?']
-    : ['Summarize the lag data', 'Which live market has the biggest edge right now?', 'How does Fairtick compute fair odds?'];
+    : [
+        'Summarize the lag data',
+        'Which live market has the biggest edge right now?',
+        'How accurate is the fair value so far?',
+        'How does Fairtick compute fair odds?',
+      ];
 
   return (
     <aside className="drawer" aria-label="AI assistant">

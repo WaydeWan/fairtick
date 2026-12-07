@@ -95,14 +95,16 @@ export function createApp({ cfg, engine, store, paper, jup }: AppDeps) {
 
   // ---- scorecard: fair value vs market price on resolved markets
   const scoreCache = new Map<number, { at: number; value: Scorecard }>();
-  app.get('/api/scorecard', (req, res) => {
-    const hours = Math.min(72, Math.max(1, Number(req.query.hours ?? 24) || 24));
+  const scorecard = (hours: number): Scorecard => {
     const hit = scoreCache.get(hours);
-    if (hit && Date.now() - hit.at < 60_000) return void res.json(hit.value);
+    if (hit && Date.now() - hit.at < 60_000) return hit.value;
     const now = Math.floor(Date.now() / 1000);
     const value = computeScorecard(store.db, now - hours * 3600, now);
     scoreCache.set(hours, { at: Date.now(), value });
-    res.json(value);
+    return value;
+  };
+  app.get('/api/scorecard', (req, res) => {
+    res.json(scorecard(Math.min(72, Math.max(1, Number(req.query.hours ?? 24) || 24))));
   });
 
   // ---- rules and paper fills
@@ -155,6 +157,7 @@ export function createApp({ cfg, engine, store, paper, jup }: AppDeps) {
       lag,
       paperFills: fills.length,
       activeRules: paper.listRules().filter((r) => r.enabled).length,
+      score: scorecard(24),
     });
     res.json(reply);
   });
