@@ -61,7 +61,7 @@ export const config = {
   pythApiKey: str('PYTH_API_KEY'),
   openai: {
     apiKey: str('OPENAI_API_KEY'),
-    model: str('OPENAI_MODEL', 'gpt-5-mini'),
+    model: str('OPENAI_MODEL', 'gpt-6.2-sol'),
     baseUrl: str('OPENAI_BASE_URL', 'https://api.openai.com/v1').replace(/\/+$/, ''),
   },
   tails: (tails === 'normal' ? 'normal' : 't4') as TailModel,

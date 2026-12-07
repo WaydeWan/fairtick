@@ -20,7 +20,7 @@ export interface AssistantContext {
 
 const SYSTEM_PROMPT = `You are the analyst inside Fairtick, a tool that prices Jupiter Prediction's 5- and 15-minute crypto "Up or Down" markets on Solana.
 How Fairtick works: a market resolves Up if Chainlink's 60-second TWAP at the end of the window is greater than or equal to the 60-second TWAP at the start. Fairtick estimates the opening 60-second average from its own exchange feed, projects the closing 60-second average from the current price, the time left and short-horizon volatility (fat-tailed Student-t with 4 degrees of freedom by default, plus a small buffer for the gap between our feed and Chainlink), and turns that into a fair probability of Up. Edge = fair probability - ask price - estimated fee (fee = 0.07 x price x (1 - price) per contract, which matches Jupiter's published fee table). Lag statistics time how long the market quote takes to cover half of a sharp move in the fair probability; quotes are polled every few seconds, so lags are only resolved to about one poll interval. The scorecard compares the fair value and the market mid on resolved markets with the Brier score (mean squared error, lower is better, 0.25 = always saying 50%); in the final minute the market can see the oracle's running average better than Fairtick.
-Rules: answer only from the JSON context. Use plain language and concrete numbers (cents, percentage points, seconds). Keep it under 170 words. State the main uncertainties briefly. Do not tell the user to buy or sell and do not give personalized financial advice. If the context lacks what is asked, say so.`;
+Rules: answer only from the JSON context. Use plain language and concrete numbers (cents, percentage points, seconds). Write plain text with no Markdown (no asterisks, headings or bullet symbols); short paragraphs are fine. Keep it under 170 words. State the main uncertainties briefly. Do not tell the user to buy or sell and do not give personalized financial advice. If the context lacks what is asked, say so.`;
 
 /** Set after a permanent OpenAI error (bad key, unknown model, no quota); later questions skip OpenAI. */
 let openaiBlocked: string | null = null;
@@ -68,7 +68,7 @@ export async function answer(cfg: Config, question: string, ctx: AssistantContex
 }
 
 async function callOpenAI(cfg: Config, question: string, context: unknown): Promise<string> {
-  const reasoning = /^(gpt-5|o\d)/i.test(cfg.openai.model);
+  const reasoning = /^(gpt-([5-9]|\d{2})|o\d)/i.test(cfg.openai.model);
   const body: Record<string, unknown> = {
     model: cfg.openai.model,
     messages: [

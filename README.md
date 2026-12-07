@@ -128,7 +128,7 @@ Fairtick works with no keys at all. Optional settings in `.env` (values in `.env
 |---|---|---|
 | `JUPITER_API_KEY` | empty | Free key from [developers.jup.ag](https://developers.jup.ag/portal): quotes every 1.1 s instead of 2.2 s. |
 | `OPENAI_API_KEY` | empty | Lets the assistant answer with OpenAI; without it the built-in explanations answer. |
-| `OPENAI_MODEL` | `gpt-5-mini` | Model for the assistant. |
+| `OPENAI_MODEL` | `gpt-6.2-sol` | Model for the assistant. |
 | `PRICE_SOURCE` | `coinbase` | `coinbase` (public, keyless) or `pyth` (needs `PYTH_API_KEY`). |
 | `TAIL_MODEL` | `t4` | `t4` (fat tails) or `normal`. |
 | `LAG_THRESHOLD_PP` | `8` | Size of a "sharp" fair move, in points. |
