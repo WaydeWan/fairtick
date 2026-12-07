@@ -105,6 +105,8 @@ flowchart LR
 - **Web app** (`web/`): React and Vite, hand-drawn SVG charts, hash routing.
 - **Scripts** (`scripts/`): the calibration report and the README screenshots.
 
+To add a price source (a CoinGecko module is planned next), implement `PriceSource` in `server/feeds/types.ts` and register it in `server/feeds/registry.ts`; the model, lag recorder and scorecard do not change.
+
 ## Run it locally
 
 Requirements: **Node.js 24** (developed and tested on 24.15; 22.13 or newer should work) and npm. No database or build tools to install.
