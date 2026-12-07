@@ -13,7 +13,7 @@ Do not open the wallet order builder, do not turn on "Show settled outcomes", an
 | 1:50–2:15 | Scroll to the scorecard | "And Fairtick grades itself on every resolved market. Two seconds after a sharp move, before the quote catches up, the fair value is closer to the outcome than the market's price. The rest of the time they're neck and neck, and in the final minute the market wins, because it can see the oracle's running average. So we say that out loud, and rules skip the final minute by default." |
 | 2:15–2:35 | Rules page: create "Any market, 5-pt edge"; a paper fill toast appears | "You can write rules — buy Up when the edge after fees is at least five points and the price is under 85 cents — and Fairtick fills them on paper against Jupiter's live order book. No keys, no funds." |
 | 2:35–2:50 | Wallet page (connect button), then Ask AI with "How accurate is the fair value so far?" | "Connect any Solana wallet, read-only, to see your positions next to the fair value. And ask the assistant to explain any market, the lag, or the scorecard." |
-| 2:50–3:00 | Back to the board | "Fairtick: a fair price, a stopwatch and a scorecard for Solana's fastest prediction markets. Built from scratch this weekend, open source." |
+| 2:50–3:00 | Back to the board | "Fairtick: a fair price, a stopwatch and a scorecard for Solana's fastest prediction markets. Built from scratch during this hackathon, open source." |
 
 ## Shot list
 

@@ -3,11 +3,13 @@
 截止：**2026-12-08（周二）13:00 PT**。建议 12/8 上午录视频并提交。
 
 ## 1. 报名和团队
-- [x] 在 https://hackathons.solana.com/hackathons/perps-and-prediction-markets 登录并报名：12/6 晚已确认，账号 yudongw4 显示 "Registered"。
+- [x] 在 https://hackathons.solana.com/hackathons/perps-and-prediction-markets 登录并报名：12/6 晚已确认，你的账号显示 "Registered"。
 - [ ] 邀请队友：你决定先不邀请。以后要邀请，在提交表单里加；对方需要先在网站上设好用户名。
 
-## 2. 绑定钱包
-- [ ] 在平台个人资料里绑定你自己的 Solana 钱包地址。助记词和私钥不要告诉任何人，也不要放进项目。
+## 2. 绑定钱包（不绑定就无法提交）
+- [ ] 提交页面（https://hackathons.solana.com/hackathons/perps-and-prediction-markets/submit）显示必须先绑定 Solana 钱包，才能提交和领奖。点 **Connect & Link Wallet**，用你自己的钱包（比如 Phantom 或 Solflare）连接并签名。
+  - 只签“绑定钱包”这一条消息：它不是交易，也不花钱。如果钱包让你批准交易或付钱，就拒绝。
+  - 助记词和私钥不要告诉任何人，也不要放进项目。
 
 ## 3. 填写 `.env`（`E:\fairtick\.env`，已被 git 忽略）
 - [x] `OPENAI_API_KEY=`：12/6 晚已填好，AI 助手现在用 `gpt-6.2-sol` 回答。不填 key 时会改用内置解释（功能完整，只是措辞固定）。
@@ -32,7 +34,11 @@
   - 只展示模拟成交（paper fills）。**不要打开 "Show settled outcomes"**（它会显示已结算的模拟盈亏，可能有亏损）。
   - 不要启用 `ENABLE_ORDER_BUILDER`，不要展示任何真实下单。
   - 不要在镜头里粘贴别人的钱包地址。
-- [ ] 上传到平台要求的位置（如 YouTube 或 Loom），拿到链接。
+  - 不要让 `.env`、终端里的 key 或浏览器里的私人标签页出现在画面里。
+- [ ] 录屏工具：Windows 11 自带的 Clipchamp（开始菜单搜索 Clipchamp，新建视频，选“录制”里的屏幕录制）可以同时录麦克风，直接导出 1080p MP4。也可以用截图工具（Win+Shift+R）录屏。
+- [ ] 录之前：浏览器打开 http://localhost:5173 ，窗口至少 1440×900，缩放 100%；打开 Windows 的“请勿打扰”，免得弹出通知。技术视频里讲代码时，用 VS Code 打开 `E:\fairtick` 并把字号调大。
+- [ ] 先等一个新的 5 分钟市场刚开盘再录，看板和详情页的曲线更完整。
+- [ ] 上传到 YouTube 并设为“不公开”（Unlisted），或者用 Loom；然后在无痕窗口里确认链接能播放。
 
 ## 7. 提交
 - [ ] 文案从 `docs/submission.md` 复制，方括号里的数字换成当天屏幕上的。
