@@ -171,6 +171,11 @@ export function compactContext(ctx: AssistantContext) {
       resultsReproducedFromOurFeed: `${ctx.score.settlement.agree}/${ctx.score.settlement.checked}`,
       brierBeforeFinalMinute: { fair: r(ctx.score.beforeFinalMinute.brierFair), market: r(ctx.score.beforeFinalMinute.brierMarket), n: ctx.score.beforeFinalMinute.n },
       brierFinalMinute: { fair: r(ctx.score.finalMinute.brierFair), market: r(ctx.score.finalMinute.brierMarket), n: ctx.score.finalMinute.n },
+      brierTwoSecondsAfterSharpMoves: {
+        fair: r(ctx.score.afterSharpMoves.brierFair),
+        market: r(ctx.score.afterSharpMoves.brierMarket),
+        n: ctx.score.afterSharpMoves.n,
+      },
       disagreementsOf5ptsWhereOutcomeWasCloserToFair: `${ctx.score.disagreements.fairCloser}/${ctx.score.disagreements.n}`,
     },
     paperFills: ctx.paperFills,
@@ -203,11 +208,14 @@ function explainScore(s: Scorecard | null): string {
   const parts = [
     `Over ${s.resolved} resolved markets, Fairtick's own feed reproduced ${s.settlement.agree} of ${s.settlement.checked} official results.`,
     `Before the final minute the Brier score (lower is better, 0.25 = always 50%) was ${fmt(b.brierFair)} for the fair value and ${fmt(b.brierMarket)} for the market mid, over ${b.n} checkpoints.`,
+    s.afterSharpMoves.n
+      ? `Two seconds after a sharp move, before the quote catches up, it was ${fmt(s.afterSharpMoves.brierFair)} for the fair value vs ${fmt(s.afterSharpMoves.brierMarket)} for the quote (${s.afterSharpMoves.n} moves).`
+      : '',
     `In the final minute it was ${fmt(f.brierFair)} vs ${fmt(f.brierMarket)}: there the market can see the oracle's running average better than Fairtick, so rules skip it by default.`,
     `When the two disagreed by 5+ points, the outcome was closer to the fair value ${s.disagreements.fairCloser} of ${s.disagreements.n} times.`,
     'Treat a gap as a reason to look, not as proof of an edge.',
   ];
-  return parts.join(' ');
+  return parts.filter(Boolean).join(' ');
 }
 
 function explainMethod(): string {

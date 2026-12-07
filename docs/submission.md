@@ -21,8 +21,8 @@ Fairtick prices every live Jupiter Prediction "Up or Down" crypto market from it
 **What Fairtick does.**
 - A live board of every Up/Down market: price to beat, current price, bid/ask, Fairtick's fair chance of Up, and the edge after Jupiter's fee for buying either side.
 - A market page that shows how the fair value is built, step by step, with fair vs market charts.
-- Lag Lab: every sharp fair-value move is timed until the market covers half of it ([median 4.3 s, 90th percentile 16.5 s] so far), plus a lagged correlation of market and fair changes.
-- A scorecard on resolved markets: Fairtick's own feed reproduced [58 of 58] official results; before the final minute its fair value scores about the same as the market price (Brier [0.157 vs 0.154]); in the final minute the market is sharper, because it can see the oracle's running average. So rules skip the final minute by default, and the app says so.
+- Lag Lab: every sharp fair-value move is timed until the market covers half of it ([median 4.4 s, 90th percentile 16.2 s] so far), plus a lagged correlation of market and fair changes.
+- A scorecard on resolved markets: Fairtick's own feed reproduced [62 of 63] official results. Two seconds after a sharp move, before the quote catches up, the fair value is closer to the outcome than the quote (Brier [0.193 vs 0.203] over [385] moves); at other times before the final minute the two tie; in the final minute the market is sharper, because it can see the oracle's running average. So rules skip the final minute by default, and the app says so.
 - Rules such as "buy Up when the edge after fees is at least 5 points and the price is at most 85¢", filled on paper against Jupiter's live order book.
 - Read-only wallet positions (any Solana wallet via Wallet Standard, or a pasted address) next to Fairtick's fair value.
 - An assistant that explains a market's fair value, the lag data and the scorecard in plain language.

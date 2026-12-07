@@ -239,6 +239,11 @@ function ScorecardCard({ hours, horizon }: { hours: number; horizon: '5m' | '15m
           <div className="note">{sc?.beforeFinalMinute.n ?? 0} checkpoints</div>
         </div>
         <div className="tile">
+          <div className="label">2 s after a sharp move · fair vs market</div>
+          <div className="value">{pair(sc?.afterSharpMoves)}</div>
+          <div className="note">{sc?.afterSharpMoves.n ?? 0} moves with over a minute left, before the quote catches up</div>
+        </div>
+        <div className="tile">
           <div className="label">Final minute · fair vs market</div>
           <div className="value">{pair(sc?.finalMinute)}</div>
           <div className="note">the market sees the oracle's running average here; rules skip it by default</div>

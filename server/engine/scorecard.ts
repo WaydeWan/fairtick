@@ -13,6 +13,8 @@ export const CHECKPOINTS: Record<'5m' | '15m', number[]> = {
 };
 /** In the final minute the market can see the oracle's running average better than Fairtick. */
 export const FINAL_MINUTE_SECS = 60;
+/** How long after a sharp fair move both are scored (the market's median catch-up is a few seconds). */
+export const AFTER_MOVE_MS = 2000;
 
 interface Acc {
   n: number;
@@ -82,6 +84,25 @@ export function computeScorecard(db: DatabaseSync, fromSec: number, toSec: numbe
     }
   }
 
+  // Right after sharp fair moves (outside the final minute): is the fair value or the
+  // not-yet-updated quote closer to the outcome? This is the lag premise, tested directly.
+  const afterMoves = acc();
+  const moves = db
+    .prepare(
+      `SELECT l.event_id AS event_id, l.t0 AS t0, m.result AS result FROM lag_events l JOIN markets m ON m.event_id = l.event_id
+       WHERE m.result IN ('up','down') AND m.close_sec >= ? AND m.close_sec <= ? AND l.secs_left > ?`
+    )
+    .all(fromSec, toSec, FINAL_MINUTE_SECS) as { event_id: string; t0: number; result: string }[];
+  for (const mv of moves) {
+    const target = mv.t0 + AFTER_MOVE_MS;
+    const s = near.get(mv.event_id, target - 1000, target + 1000, target) as { fair: number; up_bid: number; up_ask: number } | undefined;
+    if (!s) continue;
+    const y = mv.result === 'up' ? 1 : 0;
+    afterMoves.n++;
+    afterMoves.f += (s.fair - y) ** 2;
+    afterMoves.m += ((s.up_bid + s.up_ask) / 2 - y) ** 2;
+  }
+
   const rows: ScoreRow[] = [];
   for (const h of ['5m', '15m'] as const) {
     for (const cp of CHECKPOINTS[h]) {
@@ -98,6 +119,7 @@ export function computeScorecard(db: DatabaseSync, fromSec: number, toSec: numbe
     rows,
     beforeFinalMinute: cell(before),
     finalMinute: cell(final),
+    afterSharpMoves: cell(afterMoves),
     disagreements,
   };
 }

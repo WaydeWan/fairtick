@@ -213,6 +213,8 @@ export interface Scorecard {
   rows: ScoreRow[];
   beforeFinalMinute: ScoreCell;
   finalMinute: ScoreCell;
+  /** 2 s after each sharp fair move with more than a minute left: fair value vs the quote at that moment. */
+  afterSharpMoves: ScoreCell;
   /** Checkpoints where fair and market mid differ by 5+ points: how often the outcome was closer to the fair value. */
   disagreements: { n: number; fairCloser: number };
 }

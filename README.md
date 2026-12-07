@@ -31,7 +31,7 @@ Nobody shows a fair price for these markets, and nobody measures how stale the q
 | **Live board** | Every live Up/Down market with time left, price to beat, current price, bid/ask, fair chance of Up, edge after fees for buying Up or Down, and a two-minute sparkline of fair vs market. |
 | **Market detail** | The fair-value breakdown step by step (opening average, expected closing average, volatility, uncertainty left, tails, fee), fair vs market chart with the bid–ask band, price vs the price to beat, and the official settlement rule. |
 | **Lag Lab** | Times how long the market takes to cover half of each sharp fair-value move, the lagged correlation of market changes with fair changes, a per-asset table, and the most recent moves. |
-| **Scorecard** | On resolved markets: whether Fairtick's own feed reproduces the official result, and the Brier score of the fair value vs the market mid at fixed times before the close. |
+| **Scorecard** | On resolved markets: whether Fairtick's own feed reproduces the official result, and the Brier score of the fair value vs the market mid at fixed times before the close and 2 seconds after each sharp move. |
 | **Rules & paper fills** | "Buy Up when the edge after fees is at least 5 points and the price is at most 85¢" — checked on every market update, filled on paper against Jupiter's live order book, one fill per rule per window. |
 | **Wallet (read-only)** | Connect any Solana wallet (Wallet Standard) or paste a public address to see Jupiter Prediction positions next to Fairtick's fair value. Nothing is signed. |
 | **Ask Fairtick** | An assistant that explains a market's fair value and edge, summarizes the lag data and the scorecard. Uses OpenAI when a key is set; otherwise answers with built-in explanations from the same numbers. |
@@ -46,7 +46,7 @@ Nobody shows a fair price for these markets, and nobody measures how stale the q
 
 ### Settlement rule
 
-Each market's rules (read from the Jupiter API) say it resolves **Up** if Chainlink's 60-second TWAP at the end of the window is greater than or equal to the 60-second TWAP at the beginning. Fairtick treats "the TWAP at time *t*" as the average over *[t − 60 s, t]* and rebuilds both averages from its own exchange feed. On the first 58 resolved markets that reproduced the official result every time (58/58).
+Each market's rules (read from the Jupiter API) say it resolves **Up** if Chainlink's 60-second TWAP at the end of the window is greater than or equal to the 60-second TWAP at the beginning. Fairtick treats "the TWAP at time *t*" as the average over *[t − 60 s, t]* and rebuilds both averages from its own exchange feed. On the first 63 resolved markets that reproduced the official result 62 times.
 
 ### Fair chance of Up
 
@@ -66,13 +66,14 @@ A "sharp move" is a change of at least 8 points in the fair chance of Up within 
 
 ### What the recording shows so far
 
-From the first evening of recording (December 6, 2026, about 19:00–20:00 PT):
+From the first evening of recording (December 6, 2026, about 19:00–20:00 PT; 63 resolved markets):
 
-- **Settlement reproduced:** 58 of 58 resolved markets.
-- **Lag:** 435 sharp fair-value moves; the market covered half of the move in a median of **4.3 s** (90th percentile 16.5 s); 46 moves were not followed within 45 s. Market changes correlate best with fair changes **5 s** earlier.
-- **Scorecard:** before the final minute the fair value and the market mid score about the same (Brier 0.157 vs 0.154 over 221 checkpoints). In the final minute the market is sharper (0.020 vs 0.013): there it can see the oracle's running average better than any exchange feed. So rules start 60 s before the close by default, and the board's "best edge" ignores the final minute.
+- **Settlement reproduced:** 62 of 63. The one miss was a BNB market where our closing average was 2.2 bps above the opening one and Chainlink's was not — the feed-vs-oracle gap is real for thinner Coinbase markets.
+- **Lag:** 493 sharp fair-value moves; the market covered half of the move in a median of **4.4 s** (90th percentile 16.2 s); 50 moves were not followed within 45 s. Market changes correlate best with fair changes **5 s** earlier.
+- **Right after sharp moves the fair value is closer:** 2 seconds after each move (with more than a minute left), the Brier score was **0.193 for the fair value vs 0.203 for the quote** over 385 moves.
+- **Otherwise it is a tie, and the final minute belongs to the market:** at fixed checkpoints before the final minute the two score about the same (0.161 vs 0.158 over 241 checkpoints). In the final minute the market is sharper (0.037 vs 0.022): there it can see the oracle's running average better than any exchange feed. So rules start 60 s before the close by default, and the board's "best edge" ignores the final minute.
 
-In other words: a gap between Fairtick and the market is a reason to look, not proof of an edge. The scorecard is there so you can see how that changes as data accumulates (`npm run calibration` prints the same report).
+In other words: a gap between Fairtick and the market is a reason to look, not proof of an edge — the evidence so far says the gap means most in the seconds after a sharp move. The scorecard is there so you can see how that changes as data accumulates (`npm run calibration` prints the same report). These numbers are from a single evening and will move.
 
 ## Why Solana
 

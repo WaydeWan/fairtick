@@ -34,6 +34,7 @@ for (const m of s.misses) console.log(`  miss ${m.eventId} ${m.asset} ${m.horizo
 console.log('\nBrier score (lower is better; always saying 50% scores 0.25):');
 console.log(line('before the final minute', sc.beforeFinalMinute));
 console.log(line('final minute', sc.finalMinute));
+console.log(line('2 s after a sharp move', sc.afterSharpMoves));
 for (const r of sc.rows) console.log(line(`  ${r.horizon} at ${r.secsLeft}s left`, r));
 const d = sc.disagreements;
 console.log(`\nWhen fair and market differ by 5+ points, the outcome was closer to the fair value ${d.fairCloser}/${d.n} times.`);
