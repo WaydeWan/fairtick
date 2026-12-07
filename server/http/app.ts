@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import express, { type Request, type Response } from 'express';
 import { isAssetId } from '../../shared/assets';
 import type { Horizon, LagSummary, PaperFill, PositionView, Rule, SamplePoint } from '../../shared/types';
-import { answer } from '../assistant/assistant';
+import { answer, assistantProvider } from '../assistant/assistant';
 import type { Config } from '../config';
 import type { LiveEngine } from '../engine/live';
 import { computeLagSummary } from '../engine/lagStats';
@@ -40,7 +40,8 @@ export function createApp({ cfg, engine, store, paper, jup }: AppDeps) {
   app.get('/api/config', (_req, res) => {
     res.json({
       orderBuilder: cfg.orderBuilder,
-      assistant: cfg.openai.apiKey ? { provider: 'openai', model: cfg.openai.model } : { provider: 'builtin', model: null },
+      assistant:
+        assistantProvider(cfg) === 'openai' ? { provider: 'openai', model: cfg.openai.model } : { provider: 'builtin', model: null },
       jupiterKeyed: Boolean(cfg.jupiter.apiKey),
       priceSource: cfg.priceSource,
       tails: cfg.tails,
@@ -137,6 +138,7 @@ export function createApp({ cfg, engine, store, paper, jup }: AppDeps) {
     const fills = store.listFills(1000);
     const reply = await answer(cfg, question, {
       market: m ? engine.view(m) : null,
+      live: [...engine.markets.values()].filter((x) => x.status === 'live').map((x) => engine.view(x)),
       lag,
       paperFills: fills.length,
       activeRules: paper.listRules().filter((r) => r.enabled).length,

@@ -1,4 +1,4 @@
-import { config } from './config';
+import { config, secretSource } from './config';
 import { PriceBook } from './feeds/priceBook';
 import { createPriceSource } from './feeds/registry';
 import { createApp } from './http/app';
@@ -47,8 +47,10 @@ engine.start();
 const server = app.listen(config.port, '127.0.0.1', () => {
   log.info(`Fairtick server on http://127.0.0.1:${config.port}`);
   log.info(
-    `price source: ${source.id}; Jupiter ${config.jupiter.apiKey ? 'with API key' : 'keyless'} (one request every ${jup.intervalMs} ms); assistant: ${
-      config.openai.apiKey ? `OpenAI (${config.openai.model})` : 'built-in'
+    `price source: ${source.id}; Jupiter ${
+      config.jupiter.apiKey ? `with API key (from ${secretSource('JUPITER_API_KEY')})` : 'keyless'
+    } (one request every ${jup.intervalMs} ms); assistant: ${
+      config.openai.apiKey ? `OpenAI (${config.openai.model}, key from ${secretSource('OPENAI_API_KEY')})` : 'built-in'
     }; order builder: ${config.orderBuilder ? 'ON (unsigned transactions only)' : 'off'}`
   );
 });

@@ -1,15 +1,31 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { parseEnv } from 'node:util';
 import type { TailModel } from '../shared/fairOdds';
 
-// Load .env from the project root if present. Values are never printed.
+// Load .env from the project root if present. A non-empty value in .env wins over a
+// variable already set in the shell or the OS, so an old global OPENAI_API_KEY cannot
+// silently replace the key you put here. Values are never printed or logged.
 const envPath = resolve(process.cwd(), '.env');
+/** Names whose value came from .env (not their values). */
+const fromDotEnv = new Set<string>();
 if (existsSync(envPath)) {
   try {
-    process.loadEnvFile(envPath);
+    const parsed = parseEnv(readFileSync(envPath, 'utf8')) as Record<string, string | undefined>;
+    for (const [k, v] of Object.entries(parsed)) {
+      if (v == null || v.trim() === '') continue;
+      process.env[k] = v;
+      fromDotEnv.add(k);
+    }
   } catch {
     // A malformed .env should not crash the server; defaults apply.
   }
+}
+
+/** Where a secret came from, for the startup log: '.env', 'environment' or 'unset'. */
+export function secretSource(name: string): '.env' | 'environment' | 'unset' {
+  if (!process.env[name]?.trim()) return 'unset';
+  return fromDotEnv.has(name) ? '.env' : 'environment';
 }
 
 function str(name: string, fallback = ''): string {

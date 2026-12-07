@@ -9,6 +9,8 @@ import { log } from '../log';
 
 export interface AssistantContext {
   market: MarketView | null;
+  /** Every live market, for overview questions ("which market has the biggest edge?"). */
+  live: MarketView[];
   lag: LagSummary | null;
   paperFills: number;
   activeRules: number;
@@ -18,19 +20,49 @@ const SYSTEM_PROMPT = `You are the analyst inside Fairtick, a tool that prices J
 How Fairtick works: a market resolves Up if Chainlink's 60-second TWAP at the end of the window is greater than or equal to the 60-second TWAP at the start. Fairtick estimates the opening 60-second average from its own exchange feed, projects the closing 60-second average from the current price, the time left and short-horizon volatility (fat-tailed Student-t with 4 degrees of freedom by default, plus a small buffer for the gap between our feed and Chainlink), and turns that into a fair probability of Up. Edge = fair probability - ask price - estimated fee (fee = 0.07 x price x (1 - price) per contract, which matches Jupiter's published fee table). Lag statistics time how long the market quote takes to cover half of a sharp move in the fair probability; quotes are polled every few seconds, so lags are only resolved to about one poll interval.
 Rules: answer only from the JSON context. Use plain language and concrete numbers (cents, percentage points, seconds). Keep it under 170 words. State the main uncertainties briefly. Do not tell the user to buy or sell and do not give personalized financial advice. If the context lacks what is asked, say so.`;
 
+/** Set after a permanent OpenAI error (bad key, unknown model, no quota); later questions skip OpenAI. */
+let openaiBlocked: string | null = null;
+
+/** Which engine answers right now. */
+export function assistantProvider(cfg: Config): 'openai' | 'builtin' {
+  return cfg.openai.apiKey && !openaiBlocked ? 'openai' : 'builtin';
+}
+
+class OpenAIError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string | null
+  ) {
+    // Only the status and OpenAI's error code: the error message can echo part of the key.
+    super(`OpenAI HTTP ${status}${code ? ` (${code})` : ''}`);
+  }
+  get permanent(): string | null {
+    if (this.status === 401 || this.status === 403) return 'OpenAI rejected the API key';
+    if (this.status === 404) return 'OpenAI model not available';
+    if (this.code === 'insufficient_quota') return 'OpenAI account has no quota';
+    return null;
+  }
+}
+
 export async function answer(cfg: Config, question: string, ctx: AssistantContext): Promise<AssistantReply> {
   const compact = compactContext(ctx);
-  if (cfg.openai.apiKey) {
+  if (assistantProvider(cfg) === 'openai') {
     try {
       const text = await callOpenAI(cfg, question, compact);
       if (text) return { answer: text, source: `openai:${cfg.openai.model}`, context: compact };
     } catch (e) {
-      log.warn('assistant: OpenAI call failed, using built-in answer:', e instanceof Error ? e.message : e);
-      const fallback = builtinAnswer(question, ctx);
-      return { answer: fallback, source: 'builtin (OpenAI request failed)', context: compact };
+      const why = e instanceof OpenAIError ? e.message : e instanceof Error ? e.name : 'unknown error';
+      const permanent = e instanceof OpenAIError ? e.permanent : null;
+      if (permanent) {
+        openaiBlocked = permanent;
+        log.warn(`assistant: ${why}. ${permanent}; using built-in answers until restart. Check OPENAI_API_KEY in .env.`);
+      } else {
+        log.warn(`assistant: OpenAI call failed (${why}); using the built-in answer.`);
+      }
+      return { answer: builtinAnswer(question, ctx), source: `builtin (${permanent ?? 'OpenAI request failed'})`, context: compact };
     }
   }
-  return { answer: builtinAnswer(question, ctx), source: 'builtin', context: compact };
+  return { answer: builtinAnswer(question, ctx), source: openaiBlocked ? `builtin (${openaiBlocked})` : 'builtin', context: compact };
 }
 
 async function callOpenAI(cfg: Config, question: string, context: unknown): Promise<string> {
@@ -51,8 +83,15 @@ async function callOpenAI(cfg: Config, question: string, context: unknown): Prom
     res = await post(cfg, body);
   }
   if (!res.ok) {
-    const t = await res.text();
-    throw new Error(`OpenAI HTTP ${res.status}: ${t.slice(0, 200)}`);
+    let code: string | null = null;
+    try {
+      const j: any = await res.json();
+      const c = j?.error?.code ?? j?.error?.type;
+      code = typeof c === 'string' && /^[a-z0-9_.-]{1,60}$/i.test(c) ? c : null;
+    } catch {
+      // not JSON
+    }
+    throw new OpenAIError(res.status, code);
   }
   const j: any = await res.json();
   return String(j?.choices?.[0]?.message?.content ?? '').trim();
@@ -116,6 +155,15 @@ export function compactContext(ctx: AssistantContext) {
         mispricedShare: r(g.mispricedShare, 3),
       })),
     },
+    liveMarkets: ctx.live.map((x) => ({
+      market: `${ASSETS[x.asset].symbol} ${x.horizon}`,
+      secondsLeft: r(x.closeSec - now, 0),
+      fairProbUp: r(x.fair?.pUp, 3),
+      upBidAsk: [x.up.bid, x.up.ask],
+      downBidAsk: [x.down.bid, x.down.ask],
+      edgeBuyUp: r(x.edgeUp, 3),
+      edgeBuyDown: r(x.edgeDown, 3),
+    })),
     paperFills: ctx.paperFills,
     activeRules: ctx.activeRules,
   };
@@ -130,12 +178,35 @@ const secs = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${Math.round(s % 
 
 export function builtinAnswer(question: string, ctx: AssistantContext): string {
   const q = question.toLowerCase();
+  if (/how does|how do you|compute|calculat|method|model work/.test(q) && !/lag/.test(q)) return explainMethod();
+  if (/biggest|best|largest|which|highest|most/.test(q) && /edge|gap|market|mispric/.test(q)) return explainBest(ctx.live);
   const wantsLag = /lag|delay|slow|catch|stale|latenc|behind/.test(q);
-  if (wantsLag || !ctx.market) {
-    const lagText = explainLag(ctx.lag);
-    if (!ctx.market || wantsLag) return lagText;
+  if (wantsLag || !ctx.market) return explainLag(ctx.lag);
+  return explainMarket(ctx.market);
+}
+
+function explainMethod(): string {
+  return [
+    'Each market resolves Up if Chainlink\'s 60-second average price at the end of the window is at or above the 60-second average at the start.',
+    'Fairtick rebuilds the opening average from its own exchange feed, then projects the closing average: before the last minute it is today\'s price plus random movement over the time left (averaging trims that by 40 seconds\' worth); inside the last minute part of the average is already locked in.',
+    'Volatility blends the last 10 minutes of 15-second moves with 2 hours of 1-minute moves. A fat-tailed curve (Student-t, 4 degrees of freedom) and a small buffer for the gap between our feed and Chainlink turn the distance into a probability.',
+    'Edge is that probability minus the ask and the estimated fee (7% × price × (1 − price) per contract, which matches every row of Jupiter\'s fee table).',
+  ].join(' ');
+}
+
+function explainBest(live: MarketView[]): string {
+  const rows: { label: string; edge: number; side: string; fair: number; ask: number }[] = [];
+  for (const m of live) {
+    if (!m.fair) continue;
+    if (m.edgeUp != null && m.up.ask != null) rows.push({ label: `${ASSETS[m.asset].symbol} ${m.horizon}`, edge: m.edgeUp, side: 'Up', fair: m.fair.pUp, ask: m.up.ask });
+    if (m.edgeDown != null && m.down.ask != null)
+      rows.push({ label: `${ASSETS[m.asset].symbol} ${m.horizon}`, edge: m.edgeDown, side: 'Down', fair: 1 - m.fair.pUp, ask: m.down.ask });
   }
-  return explainMarket(ctx.market!);
+  if (!rows.length) return 'No live market has a fair value yet.';
+  rows.sort((a, b) => b.edge - a.edge);
+  const top = rows.slice(0, 3).map((x) => `${x.label} ${x.side}: fair ${pct(x.fair)} vs ask ${usd(x.ask)} → ${pts(x.edge)}`);
+  const lead = rows[0].edge > 0 ? 'Largest edges after fees right now:' : 'No market shows a positive edge after fees right now. Closest:';
+  return `${lead} ${top.join('; ')}. Edges this size often close within seconds as quotes update, and the fair value carries model risk (volatility estimate, feed vs Chainlink).`;
 }
 
 function explainMarket(m: MarketView): string {

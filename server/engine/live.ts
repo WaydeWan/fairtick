@@ -5,6 +5,7 @@ import { ASSETS, ASSET_IDS, perSqrtSecToAnn } from '../../shared/assets';
 import { fairUp, impliedSigma, type FairBreakdown } from '../../shared/fairOdds';
 import { netEdge } from '../../shared/fees';
 import type { MarketView, Snapshot } from '../../shared/types';
+import { assistantProvider } from '../assistant/assistant';
 import type { Config } from '../config';
 import type { PriceBook } from '../feeds/priceBook';
 import type { PriceSource } from '../feeds/types';
@@ -417,7 +418,7 @@ export class LiveEngine extends EventEmitter {
         error: this.jupError,
       },
       model: { tails: this.cfg.tails, priceSource: this.source.id },
-      features: { orderBuilder: this.cfg.orderBuilder, assistant: this.cfg.openai.apiKey ? 'openai' : 'builtin' },
+      features: { orderBuilder: this.cfg.orderBuilder, assistant: assistantProvider(this.cfg) },
     };
   }
 }
