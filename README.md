@@ -113,7 +113,7 @@ To add a price source (a CoinGecko module is planned next), implement `PriceSour
 Requirements: **Node.js 24** (developed and tested on 24.15; 22.13 or newer should work) and npm. No database or build tools to install.
 
 ```bash
-git clone <this repository> fairtick
+git clone https://github.com/WaydeWan/fairtick.git
 cd fairtick
 npm install
 cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env

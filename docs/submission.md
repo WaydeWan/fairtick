@@ -41,7 +41,7 @@ Prediction markets
 
 ## Links
 
-- Repository: [public GitHub URL, once created]
+- Repository: https://github.com/WaydeWan/fairtick
 - Pitch video (3 min): [URL]
 - Technical video (5 min): [URL]
 
