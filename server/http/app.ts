@@ -195,10 +195,15 @@ export function createApp({ cfg, engine, store, paper, jup }: AppDeps) {
 
   // ---- built web app
   const dist = resolve(process.cwd(), 'web', 'dist');
-  if (existsSync(dist)) {
-    app.use(express.static(dist));
-    app.get(/^(?!\/api\/).*/, (_req, res) => res.sendFile(resolve(dist, 'index.html')));
-  }
+  app.use(express.static(dist));
+  app.get(/^(?!\/api\/).*/, (_req, res) => {
+    const index = resolve(dist, 'index.html');
+    if (existsSync(index)) return void res.sendFile(index);
+    res
+      .status(404)
+      .type('text/plain')
+      .send('The web app is not built yet. Run "npm run build" (then reload), or use "npm run dev" and open http://127.0.0.1:5173.');
+  });
 
   app.use((err: unknown, _req: Request, res: Response, _next: unknown) => {
     log.error('request failed', err);
