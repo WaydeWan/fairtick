@@ -7,6 +7,7 @@ import { answer, assistantProvider } from '../assistant/assistant';
 import type { Config } from '../config';
 import type { LiveEngine } from '../engine/live';
 import { computeLagSummary } from '../engine/lagStats';
+import { computeScorecard, type Scorecard } from '../engine/scorecard';
 import type { PaperTrader } from '../engine/paper';
 import { JupiterError, type JupiterClient } from '../jupiter/client';
 import { log } from '../log';
@@ -89,6 +90,18 @@ export function createApp({ cfg, engine, store, paper, jup }: AppDeps) {
     const toMs = Date.now();
     const value = computeLagSummary(store, { fromMs: toMs - hours * 3.6e6, toMs, asset, horizon, pollIntervalMs: jup.intervalMs });
     lagCache.set(key, { at: Date.now(), value });
+    res.json(value);
+  });
+
+  // ---- scorecard: fair value vs market price on resolved markets
+  const scoreCache = new Map<number, { at: number; value: Scorecard }>();
+  app.get('/api/scorecard', (req, res) => {
+    const hours = Math.min(72, Math.max(1, Number(req.query.hours ?? 24) || 24));
+    const hit = scoreCache.get(hours);
+    if (hit && Date.now() - hit.at < 60_000) return void res.json(hit.value);
+    const now = Math.floor(Date.now() / 1000);
+    const value = computeScorecard(store.db, now - hours * 3600, now);
+    scoreCache.set(hours, { at: Date.now(), value });
     res.json(value);
   });
 

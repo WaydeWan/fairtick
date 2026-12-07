@@ -24,7 +24,7 @@ const EMPTY: Draft = {
   minEdgePts: '5',
   maxPriceCents: '85',
   sizeUsd: '10',
-  minSecsLeft: '20',
+  minSecsLeft: '60',
   maxSecsLeft: '900',
 };
 
@@ -167,7 +167,10 @@ export function Rules({ snap, fillTick }: { snap: Snapshot | null; fillTick: num
           </button>
           {err && <span className="error">{err}</span>}
           <div className="spacer" />
-          <span className="muted small">One fill per rule per market window. Fills walk Jupiter's order book; if the edge is gone by then, no fill.</span>
+          <span className="muted small">
+            One fill per rule per market window. Fills walk Jupiter's order book; if the edge is gone by then, no fill. Rules stop at 60 s
+            left by default: in the final minute the market can see the oracle's running average better than Fairtick can.
+          </span>
         </div>
       </div>
 

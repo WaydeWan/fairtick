@@ -192,3 +192,27 @@ export interface AssistantReply {
   source: string;
   context: unknown;
 }
+
+// ---- scorecard (fair value vs market price on resolved markets)
+
+export interface ScoreCell {
+  n: number;
+  /** Mean squared error of the probability of Up (0 = perfect, 0.25 = always saying 50%). */
+  brierFair: number | null;
+  brierMarket: number | null;
+}
+export interface ScoreRow extends ScoreCell {
+  horizon: '5m' | '15m';
+  secsLeft: number;
+}
+export interface Scorecard {
+  fromSec: number;
+  toSec: number;
+  resolved: number;
+  settlement: { checked: number; agree: number; misses: { eventId: string; asset: string; horizon: string; marginBps: number; result: string }[] };
+  rows: ScoreRow[];
+  beforeFinalMinute: ScoreCell;
+  finalMinute: ScoreCell;
+  /** Checkpoints where fair and market mid differ by 5+ points: how often the outcome was closer to the fair value. */
+  disagreements: { n: number; fairCloser: number };
+}

@@ -14,6 +14,8 @@ export interface SampleRow {
   down_ask: number | null;
   spot: number | null;
   quote_t: number | null;
+  /** Volatility used for the fair value, per square-root second (for offline re-pricing). */
+  sigma?: number | null;
 }
 
 export interface MarketRow {
@@ -66,8 +68,11 @@ export class Store {
       CREATE TABLE IF NOT EXISTS fills (id TEXT PRIMARY KEY, json TEXT NOT NULL, ts INTEGER, event_id TEXT, rule_id TEXT);
       CREATE INDEX IF NOT EXISTS fills_event ON fills(event_id);
     `);
+    // Added after the first recordings: keep older databases working.
+    const cols = (this.db.prepare('PRAGMA table_info(samples)').all() as { name: string }[]).map((c) => c.name);
+    if (!cols.includes('sigma')) this.db.exec('ALTER TABLE samples ADD COLUMN sigma REAL');
     this.insSample = this.db.prepare(
-      'INSERT INTO samples (t, event_id, fair, up_bid, up_ask, down_bid, down_ask, spot, quote_t) VALUES (?,?,?,?,?,?,?,?,?)'
+      'INSERT INTO samples (t, event_id, fair, up_bid, up_ask, down_bid, down_ask, spot, quote_t, sigma) VALUES (?,?,?,?,?,?,?,?,?,?)'
     );
     this.upsertMarket = this.db.prepare(`
       INSERT INTO markets (event_id, asset, horizon, title, slug, begin_sec, close_sec, up_market_id, down_market_id, start_ref, start_ref_source, result, resolved_at)
@@ -89,7 +94,7 @@ export class Store {
     this.db.exec('BEGIN');
     try {
       for (const r of rows) {
-        this.insSample.run(r.t, r.event_id, r.fair, r.up_bid, r.up_ask, r.down_bid, r.down_ask, r.spot, r.quote_t);
+        this.insSample.run(r.t, r.event_id, r.fair, r.up_bid, r.up_ask, r.down_bid, r.down_ask, r.spot, r.quote_t, r.sigma ?? null);
       }
       this.db.exec('COMMIT');
     } catch (e) {

@@ -259,6 +259,7 @@ export class LiveEngine extends EventEmitter {
           down_ask: m.down.ask,
           spot: m.spot,
           quote_t: m.quoteTs,
+          sigma: m.sigma,
         });
         if (m.fair) {
           this.lag.onFair(m.eventId, sec * 1000, m.fair.pUp, {

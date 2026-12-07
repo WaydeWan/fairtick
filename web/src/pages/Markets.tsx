@@ -7,6 +7,9 @@ import { Sparkline } from '../charts/Sparkline';
 import { EdgeBar } from '../components/EdgeBar';
 import { bps, cents, countdown, pct, price, pts, windowLabel } from '../format';
 
+/** Seconds before the close in which the market can see the oracle's running average better than Fairtick. */
+const FINAL_MINUTE = 60;
+
 type HFilter = 'all' | '5m' | '15m';
 
 export function Markets({ snap, trail }: { snap: Snapshot | null; trail: Trail }) {
@@ -22,11 +25,13 @@ export function Markets({ snap, trail }: { snap: Snapshot | null; trail: Trail }
   const best = useMemo(() => {
     let b: { m: MarketView; side: 'Up' | 'Down'; edge: number } | null = null;
     for (const m of live) {
+      // In the final minute the market can see the oracle's running average; Fairtick's edge there is not reliable.
+      if (m.closeSec - now < FINAL_MINUTE) continue;
       if (m.edgeUp != null && (!b || m.edgeUp > b.edge)) b = { m, side: 'Up', edge: m.edgeUp };
       if (m.edgeDown != null && (!b || m.edgeDown > b.edge)) b = { m, side: 'Down', edge: m.edgeDown };
     }
     return b;
-  }, [live]);
+  }, [live, now]);
 
   const priced = live.filter((m) => m.fair);
   const gaps = priced.map((m) => (mid(m) != null ? Math.abs(m.fair!.pUp - mid(m)!) : null)).filter((g): g is number => g != null);
@@ -65,7 +70,9 @@ export function Markets({ snap, trail }: { snap: Snapshot | null; trail: Trail }
         <div className="tile">
           <div className="label">Best edge right now</div>
           <div className="value">{best ? pts(best.edge) : '–'}</div>
-          <div className="note">{best ? `${ASSETS[best.m.asset].symbol} ${best.m.horizon} · buy ${best.side}` : 'after estimated fees'}</div>
+          <div className="note">
+            {best ? `${ASSETS[best.m.asset].symbol} ${best.m.horizon} · buy ${best.side}` : 'after estimated fees'} · final minute excluded
+          </div>
         </div>
         <div className="tile">
           <div className="label">Average gap, fair vs market</div>

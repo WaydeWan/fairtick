@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ASSETS, ASSET_IDS, type AssetId } from '../../../shared/assets';
-import type { LagSummary, Snapshot } from '../../../shared/types';
+import type { LagSummary, ScoreCell, Scorecard, Snapshot } from '../../../shared/types';
 import { go } from '../App';
 import { useJson } from '../api';
 import { BarChart } from '../charts/BarChart';
@@ -201,10 +201,78 @@ export function LagLab({ snap }: { snap: Snapshot | null }) {
         </div>
       </div>
 
+      <ScorecardCard hours={hours} horizon={horizon === '15m' ? '15m' : '5m'} />
+
       <p className="faint small" style={{ marginTop: 16 }}>
         Market quotes are polled every {poll.toFixed(1)} s (the Jupiter API's {snap?.jupiter.keyed ? 'free-key' : 'keyless'} rate limit), so
         catch-up times are measured to about that resolution. Negative times mean the market moved before Fairtick's fair value did.
       </p>
+    </div>
+  );
+}
+
+const b3 = (x: number | null) => (x == null ? '–' : x.toFixed(3));
+
+/** Was Fairtick's fair value or the market's own price closer to the outcome, on resolved markets? */
+function ScorecardCard({ hours, horizon }: { hours: number; horizon: '5m' | '15m' }) {
+  const { data: sc } = useJson<Scorecard>(`/api/scorecard?hours=${Math.max(1, hours)}`, 60_000);
+  const rows = (sc?.rows ?? []).filter((r) => r.horizon === horizon && r.brierFair != null && r.brierMarket != null);
+  const pair = (c: ScoreCell | undefined) => (c && c.n ? `${b3(c.brierFair)} vs ${b3(c.brierMarket)}` : '–');
+  const st = sc?.settlement;
+  return (
+    <div className="card" style={{ marginTop: 16 }}>
+      <div className="card-head">
+        <h2>Scorecard: fair value vs market price</h2>
+        <span className="muted small">
+          resolved markets, last {hours < 1 ? 1 : hours} h · Brier score, lower is better (always saying 50% scores 0.250)
+        </span>
+      </div>
+      <div className="tiles" style={{ marginTop: 4 }}>
+        <div className="tile">
+          <div className="label">Results reproduced from Fairtick's feed</div>
+          <div className="value">{st && st.checked ? `${st.agree}/${st.checked}` : '–'}</div>
+          <div className="note">closing 60-s average vs opening 60-s average, against the official result</div>
+        </div>
+        <div className="tile">
+          <div className="label">Before the final minute · fair vs market</div>
+          <div className="value">{pair(sc?.beforeFinalMinute)}</div>
+          <div className="note">{sc?.beforeFinalMinute.n ?? 0} checkpoints</div>
+        </div>
+        <div className="tile">
+          <div className="label">Final minute · fair vs market</div>
+          <div className="value">{pair(sc?.finalMinute)}</div>
+          <div className="note">the market sees the oracle's running average here; rules skip it by default</div>
+        </div>
+      </div>
+      {rows.length > 1 ? (
+        <LineChart
+          ariaLabel={`Brier score of the fair value and the market mid by seconds left, ${horizon} markets`}
+          series={[
+            { id: 'fair', label: 'Fair value', color: 'var(--fair)', points: rows.map((r) => ({ x: -r.secsLeft, y: r.brierFair })) },
+            { id: 'mkt', label: 'Market mid', color: 'var(--market)', points: rows.map((r) => ({ x: -r.secsLeft, y: r.brierMarket })) },
+          ]}
+          xFormat={(x) => `${-x} s left · ${horizon}`}
+          xTickFormat={(x) => `${-x} s`}
+          yFormat={(v) => v.toFixed(3)}
+          yDomain={[0, Math.max(0.3, ...rows.map((r) => Math.max(r.brierFair ?? 0, r.brierMarket ?? 0)))]}
+          height={220}
+          legend={
+            <div className="legend">
+              <span>
+                <i className="key" style={{ background: 'var(--fair)' }} />
+                Fair value
+              </span>
+              <span>
+                <i className="key" style={{ background: 'var(--market)' }} />
+                Market mid
+              </span>
+              <span className="faint">{horizon} markets · pick 15m above to switch</span>
+            </div>
+          }
+        />
+      ) : (
+        <div className="empty">Scores appear once a few {horizon} markets have resolved while Fairtick was recording.</div>
+      )}
     </div>
   );
 }

@@ -14,7 +14,8 @@ export function validateRule(input: Partial<Rule>): { rule?: Omit<Rule, 'id' | '
   const sizeUsd = num(input.sizeUsd, 10);
   const minEdge = num(input.minEdge, 0.05);
   const maxPrice = num(input.maxPrice, 0.9);
-  const minSecsLeft = num(input.minSecsLeft, 20);
+  // Default 60: in the final minute the market can see the oracle's running average better than Fairtick.
+  const minSecsLeft = num(input.minSecsLeft, 60);
   const maxSecsLeft = num(input.maxSecsLeft, 900);
   if (!Number.isFinite(sizeUsd) || sizeUsd < MIN_ORDER_USD) return { error: `Size must be at least $${MIN_ORDER_USD} (Jupiter's minimum order).` };
   if (sizeUsd > 10_000) return { error: 'Size is capped at $10,000 for paper rules.' };
