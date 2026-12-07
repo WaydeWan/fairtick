@@ -135,7 +135,7 @@ Fairtick works with no keys at all. Optional settings in `.env` (values in `.env
 | `ENABLE_ORDER_BUILDER` | `false` | See [Safety](#safety). |
 | `PORT` | `8787` | API port. |
 
-Other commands: `npm test` (unit tests), `npm run typecheck`, `npm run calibration` (scorecard report from the local recording), `npm run screenshots` (regenerates `docs/screenshots` from a running server with a headless Edge or Chrome).
+Other commands: `npm test` (unit tests), `npm run typecheck`, `npm run calibration` (scorecard report from the local recording), `npm run reprice` (re-prices the recording with other volatility and tail settings and scores each), `npm run screenshots` (regenerates `docs/screenshots` from a running server with a headless Edge or Chrome).
 
 The recording lives in `data/fairtick.db` (git-ignored). Leave the server running for an hour or more to fill Lag Lab and the scorecard.
 

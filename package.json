@@ -18,6 +18,7 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
     "calibration": "tsx scripts/calibration.ts",
+    "reprice": "tsx scripts/reprice.ts",
     "screenshots": "tsx scripts/screenshots.ts"
   },
   "dependencies": {
