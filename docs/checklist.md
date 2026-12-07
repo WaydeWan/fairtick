@@ -1,13 +1,13 @@
 # 提交前需要你亲自完成的事（时间均为太平洋时间 PT）
 
-截止：**2026-12-08（周二）13:00 PT**。建议 12/8 上午录视频并提交。
+截止：**2026-12-08（周二）13:00 PT**。计划：12/7 19:18 PT 数据录满 24 小时后，Claude 更新数字、录终版视频；你上传视频后，12/8 上午提交。
 
 ## 1. 报名和团队
 - [x] 在 https://hackathons.solana.com/hackathons/perps-and-prediction-markets 登录并报名：12/6 晚已确认，你的账号显示 "Registered"。
 - [ ] 邀请队友：你决定先不邀请。以后要邀请，在提交表单里加；对方需要先在网站上设好用户名。
 
 ## 2. 绑定钱包（不绑定就无法提交）
-- [ ] 提交页面（https://hackathons.solana.com/hackathons/perps-and-prediction-markets/submit）显示必须先绑定 Solana 钱包，才能提交和领奖。点 **Connect & Link Wallet**，用你自己的钱包（比如 Phantom 或 Solflare）连接并签名。
+- [x] 钱包已绑定：12/6 晚你确认已完成。提交页面（https://hackathons.solana.com/hackathons/perps-and-prediction-markets/submit）要求先绑定 Solana 钱包，才能提交和领奖。
   - 只签“绑定钱包”这一条消息：它不是交易，也不花钱。如果钱包让你批准交易或付钱，就拒绝。
   - 助记词和私钥不要告诉任何人，也不要放进项目。
 
