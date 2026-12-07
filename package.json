@@ -16,7 +16,9 @@
     "start": "tsx server/index.ts",
     "serve": "npm run build && npm run start",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
+    "calibration": "tsx scripts/calibration.ts",
+    "screenshots": "tsx scripts/screenshots.ts"
   },
   "dependencies": {
     "@solana/wallet-adapter-base": "^0.9.27",

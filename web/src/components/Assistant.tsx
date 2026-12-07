@@ -90,7 +90,9 @@ export function Assistant({ market, snap, onClose }: { market: MarketView | null
             {m.a && (
               <div className="msg a">
                 {m.a}
-                <span className="src">{m.src}</span>
+                <span className="src" title={m.src}>
+                  {sourceLabel(m.src)}
+                </span>
               </div>
             )}
             {m.err && <div className="msg a error">{m.err}</div>}
@@ -122,4 +124,11 @@ export function Assistant({ market, snap, onClose }: { market: MarketView | null
       </div>
     </aside>
   );
+}
+
+/** "openai:gpt-5-mini" -> "OpenAI · gpt-5-mini"; any built-in answer -> "built-in answer" (the reason stays in the tooltip). */
+function sourceLabel(src: string | undefined): string {
+  if (!src) return '';
+  if (src.startsWith('openai:')) return `OpenAI · ${src.slice(7)}`;
+  return 'built-in answer';
 }
