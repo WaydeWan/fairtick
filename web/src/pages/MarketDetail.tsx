@@ -3,7 +3,7 @@ import { ASSETS } from '../../../shared/assets';
 import { feePerContract } from '../../../shared/fees';
 import type { MarketView, SamplePoint, Snapshot } from '../../../shared/types';
 import { go } from '../App';
-import { useJson } from '../api';
+import { DEMO, useJson } from '../api';
 import { LineChart } from '../charts/LineChart';
 import { EdgeBar } from '../components/EdgeBar';
 import { bps, cents, clock, countdown, pct, price, pts, usd, windowLabel } from '../format';
@@ -21,8 +21,13 @@ export function MarketDetail({
   onAsk: () => void;
 }) {
   const live = market?.status === 'live';
-  const { data } = useJson<{ points: SamplePoint[] }>(`/api/markets/${encodeURIComponent(eventId)}/samples`, live ? 2000 : 0);
-  const points = data?.points ?? [];
+  const { data } = useJson<{ points: SamplePoint[] }>(`/api/markets/${encodeURIComponent(eventId)}/samples`, live && !DEMO ? 2000 : 0);
+  // The demo replays a recording: show the history only up to the replayed moment.
+  const replayTs = DEMO ? snap?.ts ?? null : null;
+  const points = useMemo(() => {
+    const all = data?.points ?? [];
+    return replayTs == null ? all : all.filter((p) => p.t <= replayTs);
+  }, [data, replayTs]);
 
   const chart = useMemo(() => {
     const fair = points.map((p) => ({ x: p.t, y: p.fair }));
@@ -71,9 +76,11 @@ export function MarketDetail({
           </p>
         </div>
         <div className="spacer" />
-        <button className="btn" onClick={onAsk}>
-          Ask AI about this market
-        </button>
+        {!DEMO && (
+          <button className="btn" onClick={onAsk}>
+            Ask AI about this market
+          </button>
+        )}
         <button className="btn" onClick={prefillRule}>
           Make a rule
         </button>

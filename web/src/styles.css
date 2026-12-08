@@ -250,3 +250,17 @@ textarea.input { height: auto; padding: 10px; resize: vertical; min-height: 64px
   border-radius: 10px; padding: 10px 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5); max-width: 420px;
 }
 .footer { color: var(--ink-3); font-size: 12px; padding: 16px 24px 28px; text-align: center; }
+
+/* ---------- recorded demo ---------- */
+.demo-banner {
+  margin: 0 auto; max-width: 1400px; padding: 10px 24px; color: var(--ink-2); font-size: 13px;
+  border-bottom: 1px solid var(--border); background: rgba(51, 140, 237, 0.08);
+}
+.demo-banner b { color: var(--ink); }
+.demo-banner a { color: var(--ink); }
+.bars { display: grid; gap: 8px; max-width: 640px; }
+.bar-row { display: grid; grid-template-columns: 56px 1fr 56px 90px; gap: 10px; align-items: center; }
+.bar-label { font-weight: 600; }
+.bar-track { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--market); border-radius: 5px; }
+.bar-val { text-align: right; font-variant-numeric: tabular-nums; }

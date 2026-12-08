@@ -19,7 +19,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
     "calibration": "tsx scripts/calibration.ts",
     "reprice": "tsx scripts/reprice.ts",
-    "screenshots": "tsx scripts/screenshots.ts"
+    "screenshots": "tsx scripts/screenshots.ts",
+    "demo:export": "tsx scripts/demo-export.ts",
+    "demo:build": "vite build --mode demo && node -e \"const fs=require('fs');fs.cpSync('demo-data','dist-demo/demo-data',{recursive:true});fs.writeFileSync('dist-demo/.nojekyll','')\"",
+    "mcp": "tsx mcp/server.ts"
   },
   "dependencies": {
     "@solana/wallet-adapter-base": "^0.9.27",

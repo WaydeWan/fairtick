@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ASSETS, ASSET_IDS, type AssetId } from '../../../shared/assets';
 import type { Horizon, PaperFill, Rule, Snapshot } from '../../../shared/types';
-import { api, useJson } from '../api';
+import { api, DEMO, useJson } from '../api';
 import { cents, clock, pct, pts, usd } from '../format';
 
 interface Draft {
@@ -231,13 +231,17 @@ export function Rules({ snap, fillTick }: { snap: Snapshot | null; fillTick: num
         <div className="card-head" style={{ padding: '14px 18px 0' }}>
           <h2>Paper fills</h2>
           <span className="muted small">
-            {list.length} simulated · {openCount} waiting for settlement
+            {DEMO ? `${list.length} simulated (latest first)` : `${list.length} simulated · ${openCount} waiting for settlement`}
           </span>
           <div className="spacer" />
-          <label className="row muted small" style={{ cursor: 'pointer' }}>
-            <button className={`switch ${showOutcomes ? 'on' : ''}`} onClick={() => setShowOutcomes((v) => !v)} aria-label="Show settled outcomes" />
-            Show settled outcomes
-          </label>
+          {DEMO ? (
+            <span className="muted small">Recorded demo: outcomes are not shown here.</span>
+          ) : (
+            <label className="row muted small" style={{ cursor: 'pointer' }}>
+              <button className={`switch ${showOutcomes ? 'on' : ''}`} onClick={() => setShowOutcomes((v) => !v)} aria-label="Show settled outcomes" />
+              Show settled outcomes
+            </label>
+          )}
         </div>
         <div className="table-scroll"><table className="data">
           <thead>

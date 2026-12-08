@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
 import type { MarketView, PaperFill, Snapshot } from '../../shared/types';
-import { useLive } from './api';
+import { DEMO, DEMO_READONLY, useLive } from './api';
 import { Assistant } from './components/Assistant';
+import { DemoBanner } from './components/DemoBanner';
 import { Logo } from './components/Logo';
 import { StatusPills } from './components/StatusPills';
 import { cents, pts } from './format';
+import { Challenge } from './pages/Challenge';
+import { Findings } from './pages/Findings';
 import { LagLab } from './pages/LagLab';
 import { MarketDetail } from './pages/MarketDetail';
 import { Markets } from './pages/Markets';
@@ -13,7 +16,14 @@ import { Rules } from './pages/Rules';
 import { Wallet } from './pages/Wallet';
 import { ASSETS } from '../../shared/assets';
 
-export type Route = { page: 'markets' } | { page: 'market'; eventId: string } | { page: 'lag' } | { page: 'rules' } | { page: 'wallet' };
+export type Route =
+  | { page: 'markets' }
+  | { page: 'market'; eventId: string }
+  | { page: 'lag' }
+  | { page: 'rules' }
+  | { page: 'wallet' }
+  | { page: 'findings' }
+  | { page: 'challenge' };
 
 function parseHash(): Route {
   const h = window.location.hash.replace(/^#\/?/, '');
@@ -22,6 +32,8 @@ function parseHash(): Route {
   if (a === 'lag') return { page: 'lag' };
   if (a === 'rules') return { page: 'rules' };
   if (a === 'wallet') return { page: 'wallet' };
+  if (DEMO && a === 'findings') return { page: 'findings' };
+  if (DEMO && a === 'challenge') return { page: 'challenge' };
   return { page: 'markets' };
 }
 
@@ -44,6 +56,13 @@ export function App() {
     const on = () => setRoute(parseHash());
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
+  }, []);
+
+  // The demo replay loops: start the rolling history again when it does.
+  useEffect(() => {
+    const reset = () => trail.current.clear();
+    window.addEventListener('fairtick-demo-loop', reset);
+    return () => window.removeEventListener('fairtick-demo-loop', reset);
   }, []);
 
   useEffect(() => {
@@ -94,17 +113,34 @@ export function App() {
           <a href="#/rules" className={route.page === 'rules' ? 'active' : ''}>
             Rules &amp; paper fills
           </a>
-          <a href="#/wallet" className={route.page === 'wallet' ? 'active' : ''}>
-            Wallet
-          </a>
+          {DEMO ? (
+            <>
+              <a href="#/findings" className={route.page === 'findings' ? 'active' : ''}>
+                Findings
+              </a>
+              <a href="#/challenge" className={route.page === 'challenge' ? 'active' : ''}>
+                30-second challenge
+              </a>
+            </>
+          ) : (
+            <a href="#/wallet" className={route.page === 'wallet' ? 'active' : ''}>
+              Wallet
+            </a>
+          )}
         </nav>
         <div className="spacer" />
         <StatusPills snap={snap} connected={connected} />
-        <button className="btn" onClick={() => setAssistantOpen((v) => !v)} aria-expanded={assistantOpen}>
-          Ask AI
-        </button>
-        <WalletMultiButton />
+        {!DEMO && (
+          <>
+            <button className="btn" onClick={() => setAssistantOpen((v) => !v)} aria-expanded={assistantOpen}>
+              Ask AI
+            </button>
+            <WalletMultiButton />
+          </>
+        )}
       </header>
+
+      {DEMO && <DemoBanner />}
 
       <main className="main">
         {route.page === 'markets' && <Markets snap={snap} trail={trail.current} />}
@@ -114,6 +150,8 @@ export function App() {
         {route.page === 'lag' && <LagLab snap={snap} />}
         {route.page === 'rules' && <Rules snap={snap} fillTick={fillTick} />}
         {route.page === 'wallet' && <Wallet snap={snap} />}
+        {route.page === 'findings' && <Findings />}
+        {route.page === 'challenge' && <Challenge />}
       </main>
 
       <footer className="footer">
@@ -121,9 +159,15 @@ export function App() {
         {snap ? (snap.model.priceSource === 'pyth' ? 'Pyth Hermes' : 'Coinbase Exchange') : '…'}. Times in Pacific Time.
       </footer>
 
-      {assistantOpen && <Assistant market={selected} snap={snap} onClose={() => setAssistantOpen(false)} />}
+      {assistantOpen && !DEMO && <Assistant market={selected} snap={snap} onClose={() => setAssistantOpen(false)} />}
+      {assistantOpen && DEMO && (
+        <div className="toast" role="status" onClick={() => setAssistantOpen(false)}>
+          <b>Assistant</b>
+          <div className="muted small">{DEMO_READONLY}</div>
+        </div>
+      )}
 
-      {toast && (
+      {toast && !(DEMO && (route.page === 'challenge' || route.page === 'findings')) && (
         <div className="toast" role="status">
           <b>Paper fill</b> · {ASSETS[toast.asset].symbol} {toast.horizon} {toast.side === 'up' ? 'Up' : 'Down'} · {toast.contracts} @{' '}
           {cents(toast.price)} · edge {pts(toast.edgeAtFill)}

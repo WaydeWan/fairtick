@@ -1,14 +1,24 @@
 import type { Snapshot } from '../../../shared/types';
+import { DEMO } from '../api';
+import { clock } from '../format';
 
 export function StatusPills({ snap, connected }: { snap: Snapshot | null; connected: boolean }) {
   if (!snap) {
     return (
       <span className="pill">
-        <i className="dot warn" /> Connecting…
+        <i className="dot warn" /> {DEMO ? 'Loading the recording…' : 'Connecting…'}
       </span>
     );
   }
-  const now = Math.max(snap.ts, Date.now());
+  // The demo replays a recording: judge freshness by the recorded clock, not today's.
+  const now = DEMO ? snap.ts : Math.max(snap.ts, Date.now());
+  if (DEMO) {
+    return (
+      <span className="pill" title="Replaying a recording of the live app, one snapshot per second">
+        <i className="dot ok" /> Replay · {clock(snap.ts)} PT
+      </span>
+    );
+  }
   const feed = snap.feeds[0];
   const feedFresh = feed && feed.connected && feed.lastTickMs != null && now - feed.lastTickMs < 15_000;
   const pollAge = snap.jupiter.lastPollMs ? (now - snap.jupiter.lastPollMs) / 1000 : null;

@@ -14,3 +14,7 @@ data/
 Thumbs.db
 .vscode/
 .idea/
+
+# Recorded demo (built and published to the gh-pages branch)
+demo-data/
+dist-demo/
