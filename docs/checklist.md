@@ -1,10 +1,10 @@
 # 提交前需要你亲自完成的事（时间均为太平洋时间 PT）
 
-截止：**2026-12-08（周二）13:00 PT**。**12/8 2:14 AM PT 已提交**，网站显示 "Project submitted"。截止前还能改，改完要点 "Save changes"。剩下：队友接受邀请。
+截止：**2026-12-08（周二）13:00 PT**。**12/8 2:14 AM PT 已提交**，网站显示 "Project submitted"。截止前还能改，改完要点 "Save changes"。队友 12/8 上午已接受邀请，必须做的事都做完了。评审到 12/15，结果在比赛网站公布。
 
 ## 1. 报名和团队
 - [x] 在 https://hackathons.solana.com/hackathons/perps-and-prediction-markets 登录并报名：12/6 晚已确认，你的账号显示 "Registered"。
-- [x] 已邀请队友（12/7 晚，两人参赛）：网站按用户名邀请，现在显示"待接受"（Pending）。提交以后邀请仍然有效（提交后再看，仍是 Pending）。请他登录 hackathons.solana.com 接受邀请，最好在截止前。你是队长（提交人），奖金会打到你绑定的钱包。
+- [x] 队友已加入（两人参赛）：12/7 晚按用户名邀请，12/8 上午（PT）他已接受，网站显示 "Accepted"。你是队长（提交人），奖金会打到你绑定的钱包。
 
 ## 2. 绑定钱包（不绑定就无法提交）
 - [x] 钱包已绑定：12/6 晚你确认已完成。提交页面（https://hackathons.solana.com/hackathons/perps-and-prediction-markets/submit）要求先绑定 Solana 钱包，才能提交和领奖。
