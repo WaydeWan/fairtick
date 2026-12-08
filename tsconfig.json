@@ -15,5 +15,5 @@
     "verbatimModuleSyntax": false,
     "types": ["node"]
   },
-  "include": ["server/**/*.ts", "shared/**/*.ts", "test/**/*.ts"]
+  "include": ["server/**/*.ts", "shared/**/*.ts", "test/**/*.ts", "mcp/**/*.ts"]
 }
