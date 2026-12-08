@@ -18,6 +18,8 @@ Fairtick prices every live Jupiter Prediction "Up or Down" crypto market from it
 
 **The problem.** Jupiter Prediction opens a new 5- and 15-minute "Up or Down" market for BTC, ETH, SOL, XRP, DOGE, BNB and HYPE every few minutes. The price you pay comes from a thin order book, and the settlement rule is subtle: a market resolves Up if Chainlink's 60-second average price at the end of the window is at or above the 60-second average at the start. Deciding whether 64¢ is cheap means doing that math, with fees, while the clock runs. Nobody shows a fair price for these markets, and nobody measures how stale the quotes are.
 
+**Try it.** A recorded demo runs in any browser with nothing to install: https://waydewan.github.io/fairtick/ . It replays the live app, has a 30-second challenge built from the biggest price jumps of the recording (guess the fair chance before the market's quote catches up), and three findings from the data. One of them: over the 37-hour recording, whenever Fairtick and the market's price were 5 points or more apart, the result landed closer to Fairtick 56.5% of the time (4,760 of 8,420 checkpoints).
+
 **What Fairtick does.**
 - A live board of every Up/Down market: price to beat, current price, bid/ask, Fairtick's fair chance of Up, and the edge after Jupiter's fee for buying either side.
 - A market page that shows how the fair value is built, step by step, with fair vs market charts.
@@ -26,6 +28,7 @@ Fairtick prices every live Jupiter Prediction "Up or Down" crypto market from it
 - Rules such as "buy Up when the edge after fees is at least 5 points and the price is at most 85¢", filled on paper against Jupiter's live order book.
 - Read-only wallet positions (any Solana wallet via Wallet Standard, or a pasted address) next to Fairtick's fair value.
 - An assistant that explains a market's fair value, the lag data and the scorecard in plain language.
+- Fairtick where people already are: a read-only MCP server lets AI agents ask it for fair odds, lag and the scorecard, and a Chrome extension shows the fair chance next to Jupiter Prediction's markets.
 
 **How it works.** A Node.js server polls Jupiter's Prediction API within its rate limit, streams prices from Coinbase (or Pyth), rebuilds both 60-second averages, and prices each market every second with a random-walk model that accounts for the averaging window (fat-tailed by default). Everything is recorded to SQLite, streamed to a React app, and graded when markets resolve. The fee estimate matches every row of Jupiter's published fee table.
 
@@ -42,6 +45,7 @@ Prediction markets
 ## Links
 
 - Repository: https://github.com/WaydeWan/fairtick
+- Recorded demo (no install): https://waydewan.github.io/fairtick/
 - Pitch video (3 min): https://youtu.be/0jBLfHkhcJc
 - Technical video (5 min): https://youtu.be/5hBbv2NDSds
 

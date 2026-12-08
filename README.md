@@ -10,6 +10,10 @@ Nothing is traded. Rules produce paper fills; wallet views are read-only.
 
 > Built from scratch during the Solana Foundation **Perps & Prediction Markets** hackathon, **December 6–8, 2026** (first commit 2026-12-06 19:10 PT). See [Built during the hackathon](#built-during-the-hackathon).
 
+**Try it in your browser, nothing to install: [recorded demo](https://waydewan.github.io/fairtick/).** It replays the live app from a recording, has a [30-second challenge](https://waydewan.github.io/fairtick/#/challenge) built from the biggest price jumps of the recording, and [three findings](https://waydewan.github.io/fairtick/#/findings) from the data. Nothing there is live and nothing is traded.
+
+Fairtick also goes where people already are: a read-only [MCP server](mcp/README.md) lets AI agents ask it for fair odds, lag and the scorecard, and a [Chrome extension](extension/README.md) shows Fairtick's fair chance next to Jupiter Prediction's markets.
+
 ---
 
 ## The problem
@@ -35,12 +39,17 @@ Nobody shows a fair price for these markets, and nobody measures how stale the q
 | **Rules & paper fills** | "Buy Up when the edge after fees is at least 5 points and the price is at most 85¢" — checked on every market update, filled on paper against Jupiter's live order book, one fill per rule per window. |
 | **Wallet (read-only)** | Connect any Solana wallet (Wallet Standard) or paste a public address to see Jupiter Prediction positions next to Fairtick's fair value. Nothing is signed. |
 | **Ask Fairtick** | An assistant that explains a market's fair value and edge, summarizes the lag data and the scorecard. Uses OpenAI when a key is set; otherwise answers with built-in explanations from the same numbers. |
+| **MCP server for AI agents** | Four read-only tools (`list_markets`, `get_market`, `lag_summary`, `scorecard`) so Claude or any MCP client can ask your local Fairtick for fair odds, lag and the scorecard. |
+| **Chrome extension** | A toolbar popup with every live market's fair chance and edge, and a badge on Jupiter Prediction's own market pages with Fairtick's fair chance for that market. |
+| **Recorded demo** | A static replay of the live app for GitHub Pages, with a 30-second challenge built from the biggest price jumps in the recording and three findings from the data. |
 
 | Market detail | Lag Lab and scorecard |
 |---|---|
 | ![Market detail](docs/screenshots/market-detail.png) | ![Lag Lab](docs/screenshots/lag-lab.png) |
 | **Rules & paper fills** | **Ask Fairtick** |
 | ![Rules](docs/screenshots/rules.png) | ![Assistant](docs/screenshots/assistant.png) |
+| **Chrome extension on a Jupiter Prediction market** | **Extension popup** |
+| ![Extension badge on Jupiter Prediction](docs/screenshots/extension-badge.png) | ![Extension popup](docs/screenshots/extension-popup.png) |
 
 ## How it works
 
@@ -140,6 +149,10 @@ Other commands: `npm test` (unit tests), `npm run typecheck`, `npm run calibrati
 
 The recording lives in `data/fairtick.db` (git-ignored). Leave the server running for an hour or more to fill Lag Lab and the scorecard.
 
+**AI agents and the browser.** `npm run mcp` starts the read-only MCP server (setup for Claude Code and Claude Desktop in [mcp/README.md](mcp/README.md)). The Chrome extension in `extension/` loads unpacked; see [extension/README.md](extension/README.md). Both read your local Fairtick server and never trade.
+
+**Rebuild the recorded demo.** With the server running, `npm run demo:export` records two minutes of the live stream and saves every view the pages ask for, plus the findings and the challenge, into `demo-data/` (paper fills are saved without outcomes). `npm run demo:build` turns that into `dist-demo/`, a static site that replays it; the hosted copy is the `gh-pages` branch.
+
 ## Safety
 
 - **Paper only by default.** Rules record simulated fills against the live order book. No keys, no signing, no funds.
@@ -162,10 +175,12 @@ server/            API, live engine, price feeds, Jupiter client, storage, assis
   engine/          live.ts (engine), lag.ts, lagStats.ts, paper.ts, scorecard.ts
   feeds/           coinbase.ts, pyth.ts, priceBook.ts, registry.ts
   jupiter/         client.ts (rate-limited queue), normalize.ts
-shared/            fairOdds.ts, fees.ts, stats.ts, assets.ts, types.ts
-web/src/           React app: pages/, components/, charts/
-scripts/           calibration.ts, screenshots.ts
-test/              unit tests for the model, fees and lag detector
+shared/            fairOdds.ts, fees.ts, stats.ts, assets.ts, types.ts, demo.ts
+web/src/           React app: pages/, components/, charts/ (Findings and Challenge are demo pages)
+mcp/               read-only MCP server for AI agents
+extension/         Chrome extension: fair odds next to Jupiter Prediction
+scripts/           calibration.ts, reprice.ts, screenshots.ts, demo-export.ts
+test/              unit tests for the model, fees, lag detector and MCP server
 ```
 
 ## Built during the hackathon
