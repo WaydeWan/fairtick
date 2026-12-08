@@ -1,6 +1,6 @@
 # Submission copy (draft)
 
-Numbers are from the first full day of recording (December 6, 2026, 19:18 PT to December 7, 19:20 PT). Only the two video links are left to fill.
+Numbers are from the first full day of recording (December 6, 2026, 19:18 PT to December 7, 19:20 PT). The submission form on the hackathon site holds this text and the links below.
 
 ## Project name
 
@@ -42,8 +42,8 @@ Prediction markets
 ## Links
 
 - Repository: https://github.com/WaydeWan/fairtick
-- Pitch video (3 min): [URL]
-- Technical video (5 min): [URL]
+- Pitch video (3 min): https://youtu.be/0jBLfHkhcJc
+- Technical video (5 min): https://youtu.be/5hBbv2NDSds
 
 ## Tech stack
 
