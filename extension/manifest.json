@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Fairtick fair odds",
+  "version": "0.1.0",
+  "description": "Shows your local Fairtick's fair odds for Jupiter Prediction's 5- and 15-minute crypto Up/Down markets. Read-only: it never trades.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Fairtick fair odds",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "host_permissions": [
+    "http://127.0.0.1:8787/*",
+    "http://localhost:8787/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://jup.ag/prediction*",
+        "https://jup.ag/*/prediction*"
+      ],
+      "js": ["shared.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src http://127.0.0.1:8787 http://localhost:8787"
+  }
+}

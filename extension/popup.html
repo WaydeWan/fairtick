@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fairtick fair odds</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="head">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#191919" />
+        <path d="M7 17.5l5.5 5.5" stroke="#e76624" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M12.5 23L25 9" stroke="#338ced" stroke-width="3.5" stroke-linecap="round" />
+      </svg>
+      <div class="brand">
+        <strong>Fairtick</strong>
+        <span>fair odds for Jupiter Up/Down</span>
+      </div>
+      <span class="status" id="status"><i class="dot"></i><span id="status-text">connecting</span></span>
+    </header>
+
+    <main id="main">
+      <p class="empty">Connecting to your local Fairtick…</p>
+    </main>
+
+    <footer class="foot">
+      <span>Paper estimate from your local Fairtick. Not advice.</span>
+      <a id="open" href="http://127.0.0.1:8787/">Open Fairtick</a>
+    </footer>
+
+    <script src="shared.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
