@@ -1,0 +1,1 @@
+{"orderBuilder":false,"assistant":{"provider":"openai","model":"gpt-6.2-sol"},"jupiterKeyed":false,"priceSource":"coinbase","tails":"t4","lagThreshold":0.08,"solanaRpcUrl":"https://api.mainnet-beta.solana.com"}
