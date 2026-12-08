@@ -114,7 +114,10 @@ async function main() {
       return new Promise((r) => setTimeout(() => {
         const s = [...document.querySelectorAll('button')].find((b) => b.textContent.includes('How accurate'));
         s && s.click();
-        r(true);
+        // Wait for the answer (a model can take a while), at most a minute.
+        const t0 = Date.now();
+        const poll = () => (!document.body.innerText.includes('Thinking') || Date.now() - t0 > 60000 ? r(true) : setTimeout(poll, 500));
+        setTimeout(poll, 1000);
       }, 500));
     })()`,
   });
