@@ -1,6 +1,6 @@
 # 提交前需要你亲自完成的事（时间均为太平洋时间 PT）
 
-截止：**2026-12-08（周二）13:00 PT**。**12/8 2:14 AM PT 已提交**，网站显示 "Project submitted"。截止前还能改，改完要点 "Save changes"。队友 12/8 上午已接受邀请，必须做的事都做完了。评审到 12/15，结果在比赛网站公布。
+截止：**2026-12-08（周二）13:00 PT**。**12/8 2:14 AM PT 已提交**，网站显示 "Project submitted"。截止前还能改，改完要点 "Save changes"。队友 12/8 上午已接受邀请，必须做的事都做完了。12/8 上午又补了录制版演示页、MCP 接口和 Chrome 插件，见第 7a 节。评审到 12/15，结果在比赛网站公布。
 
 ## 1. 报名和团队
 - [x] 在 https://hackathons.solana.com/hackathons/perps-and-prediction-markets 登录并报名：12/6 晚已确认，你的账号显示 "Registered"。
@@ -44,6 +44,27 @@
 - [x] 第 3 步评委联系方式填的是你的报名邮箱（12/8 凌晨按你的选择填写；网站说明只有评委、管理员和队友能看到）。草稿已保存，预览页不再提示缺项，"Submit Project" 按钮已可点。
 - [x] 12/8 2:14 AM PT 经你确认后点了 "Submit Project"，网站显示 "Project submitted"。项目页里的名称、介绍、三个链接和联系方式都核对过。
 - [x] **12/8 13:00 PT 之前**提交。截止前还能在提交页修改，改完要点 "Save changes"，否则不会保存。
+
+## 7a. 提交后补的四个亮点（12/8 上午，经你同意）
+- [x] **录制版演示页**：https://waydewan.github.io/fairtick/ ，不用安装，打开就能看。它放在 GitHub Pages 上，内容来自 `gh-pages` 分支；你 12/8 上午同意了发布。
+  - 页面回放 12/8 上午 9:06 PT 起约两分半钟的实时画面；Lag Lab 和评分用的是整段录制（12/6 19:18 到 12/8 8:55 PT，共 4,200 个已结算市场）。
+  - 演示页只读：模拟成交不显示结果和盈亏，不能新建规则，也没有钱包和 AI 助手。
+- [x] **30 秒抢跑挑战**（演示页 `#/challenge`）：从录制里挑出 5 次最大的价格跳动，每个币一次。先猜当时的公平概率，再看市场报价过了多久才跟上（9–18 秒）。
+- [x] **三个发现**（演示页 `#/findings`）：
+  1. BTC 报价跟得最慢（中位 6.6 秒），BNB 最快（2.5 秒）。
+  2. 两边相差 5 个点以上时，结果更接近 Fairtick 的占 56.5%（8,420 次里有 4,760 次）。
+  3. 结算核对 4,179 次，4,097 次一致；82 次不一致，相差全在 7 个基点以内。
+- [x] **给 AI 代理的 MCP 接口**：运行 `npm run mcp`，接入方法见 `mcp/README.md`。
+- [x] **Chrome 插件**：在 `extension/` 目录，用"加载已解压的扩展程序"装上。它会在 Jupiter 的市场页右下角显示 Fairtick 的公平概率。用法见 `extension/README.md`。
+  - MCP 接口和插件都只读本机运行的 Fairtick，不会交易。
+- [x] **提交表单已更新**（12/8 约 9:13 AM PT 点了 "Save changes"）：
+  - 完整介绍加了 "Try it." 一段，含演示页链接和上面第 2 个发现；还加了 MCP 接口和插件这一条。新介绍和 `docs/submission.md` 逐字一致，共 4,069 字符。
+  - 第 2 步的 Demo URL 填的是演示页地址。
+  - 项目页上已核对：介绍是新的，Demo 链接指向演示页。
+- 以后要更新演示页：
+  1. 只重录回放：`npx tsx scripts/demo-export.ts --stream-only`。全部重导用 `npm run demo:export`，但它会让服务器忙 9 分钟左右，录制期间会留下空档。
+  2. 运行 `npm run demo:build`。
+  3. 把 `dist-demo` 推到 `gh-pages` 分支。
 
 ## 8. 之后：Superteam × CoinGecko "Long Tail"（12/15）
 - [ ] **12/12 15:59 PT 之前**自己申请 CoinGecko Analyst API key。
