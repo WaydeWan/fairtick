@@ -1,10 +1,10 @@
 # 提交前需要你亲自完成的事（时间均为太平洋时间 PT）
 
-截止：**2026-12-08（周二）13:00 PT**。12/8 凌晨：数据录满 24 小时，终版视频已上传到 YouTube（不公开，1080p 已处理好），提交表单全部填好并存为草稿，只差点 "Submit Project"。剩下：队友接受邀请、你说"提交"。
+截止：**2026-12-08（周二）13:00 PT**。**12/8 2:14 AM PT 已提交**，网站显示 "Project submitted"。截止前还能改，改完要点 "Save changes"。剩下：队友接受邀请。
 
 ## 1. 报名和团队
 - [x] 在 https://hackathons.solana.com/hackathons/perps-and-prediction-markets 登录并报名：12/6 晚已确认，你的账号显示 "Registered"。
-- [x] 已邀请队友（12/7 晚，两人参赛）：网站按用户名邀请，现在显示"待接受"（Pending）。请他登录 hackathons.solana.com 接受邀请。你是队长（提交人），奖金会打到你绑定的钱包。
+- [x] 已邀请队友（12/7 晚，两人参赛）：网站按用户名邀请，现在显示"待接受"（Pending）。提交以后邀请仍然有效（提交后再看，仍是 Pending）。请他登录 hackathons.solana.com 接受邀请，最好在截止前。你是队长（提交人），奖金会打到你绑定的钱包。
 
 ## 2. 绑定钱包（不绑定就无法提交）
 - [x] 钱包已绑定：12/6 晚你确认已完成。提交页面（https://hackathons.solana.com/hackathons/perps-and-prediction-markets/submit）要求先绑定 Solana 钱包，才能提交和领奖。
@@ -42,8 +42,8 @@
 - [x] 提交表单已由我在你的 Chrome 里填好并存为草稿（12/7 晚，草稿不是提交）：第 1 步名称、一句话介绍和完整介绍（与 `docs/submission.md` 逐字一致），第 2 步仓库链接；第 4 步赞助赛道不选（都不适用）。
 - [x] 视频链接已填进表单第 2 步，队友已加进第 3 步，草稿已保存。
 - [x] 第 3 步评委联系方式填的是你的报名邮箱（12/8 凌晨按你的选择填写；网站说明只有评委、管理员和队友能看到）。草稿已保存，预览页不再提示缺项，"Submit Project" 按钮已可点。
-- [ ] 最后点 "Submit Project" 之前我会先问你。
-- [ ] **12/8 13:00 PT 之前**提交。
+- [x] 12/8 2:14 AM PT 经你确认后点了 "Submit Project"，网站显示 "Project submitted"。项目页里的名称、介绍、三个链接和联系方式都核对过。
+- [x] **12/8 13:00 PT 之前**提交。截止前还能在提交页修改，改完要点 "Save changes"，否则不会保存。
 
 ## 8. 之后：Superteam × CoinGecko "Long Tail"（12/15）
 - [ ] **12/12 15:59 PT 之前**自己申请 CoinGecko Analyst API key。
